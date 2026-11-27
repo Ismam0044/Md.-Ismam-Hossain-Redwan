@@ -1,0 +1,79 @@
+import { gsap } from 'gsap';
+import { Collapse } from 'bootstrap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import './style.css';
+
+gsap.registerPlugin(ScrollTrigger);
+
+document.querySelector('#year').textContent = new Date().getFullYear();
+
+const backToTop = document.querySelector('.back-to-top');
+const updateBackToTop = () => {
+  const isVisible = window.scrollY > 480;
+  backToTop?.classList.toggle('is-visible', isVisible);
+  backToTop?.setAttribute('aria-hidden', String(!isVisible));
+  backToTop?.setAttribute('tabindex', isVisible ? '0' : '-1');
+};
+updateBackToTop();
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+
+const sectionLinks = [...document.querySelectorAll('.navbar-nav a[data-section]')];
+if (sectionLinks.length && 'IntersectionObserver' in window) {
+  const sectionObserver = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+    if (!visible) return;
+    sectionLinks.forEach((link) => {
+      if (link.dataset.section === visible.target.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-25% 0px -60% 0px' });
+  sectionLinks.forEach((link) => {
+    const section = document.getElementById(link.dataset.section);
+    if (section) sectionObserver.observe(section);
+  });
+}
+
+const navigation = document.querySelector('#main-nav');
+navigation?.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 991.98px)').matches) {
+      Collapse.getOrCreateInstance(navigation).hide();
+    }
+  });
+});
+const contactForm = document.querySelector('#contact-form');
+contactForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const values = new FormData(contactForm);
+  const name = String(values.get('name') || '').trim();
+  const email = String(values.get('email') || '').trim();
+  const subject = String(values.get('subject') || 'Portfolio inquiry').trim();
+  const message = String(values.get('message') || '').trim();
+  const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+  document.querySelector('#contact-status').textContent = 'Your email app is opening with your message ready to send.';
+  window.location.href = `mailto:ismamhossain2000@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduceMotion) {
+  const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  intro.from('.portrait-wrap', { scale: 0.82, opacity: 0, duration: 0.8 })
+    .from('.hero-eyebrow', { y: 14, opacity: 0, duration: 0.45 }, '-=0.35')
+    .from('.hero-title', { y: 30, opacity: 0, duration: 0.7 }, '-=0.2')
+    .from('.hero-summary, .hero-actions', { y: 16, opacity: 0, duration: 0.45, stagger: 0.12 }, '-=0.25');
+
+  gsap.utils.toArray('.project-feature, .experience-item, .skill-group, .about-facts, .contact-section > *').forEach((element) => {
+    gsap.from(element, {
+      y: 24,
+      opacity: 0,
+      duration: 0.65,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+    });
+  });
+}
+
