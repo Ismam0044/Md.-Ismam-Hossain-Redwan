@@ -59,6 +59,39 @@ contactForm?.addEventListener('submit', (event) => {
 });
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const projectTrack = document.querySelector('#project-track');
+if (projectTrack) {
+  const slides = [...projectTrack.children];
+  const prevButton = document.querySelector('#project-prev');
+  const nextButton = document.querySelector('#project-next');
+  const status = document.querySelector('#project-status');
+  const step = () => slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(projectTrack).columnGap || 0);
+  const scrollBySlides = (direction) => projectTrack.scrollBy({ left: direction * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+
+  slides.forEach((slide, index) => slide.setAttribute('aria-label', `${index + 1} of ${slides.length}`));
+
+  const updateCarousel = () => {
+    const first = Math.min(slides.length - 1, Math.round(projectTrack.scrollLeft / step()));
+    const gap = parseFloat(getComputedStyle(projectTrack).columnGap || 0);
+    const visible = Math.max(1, Math.floor((projectTrack.clientWidth + gap + 2) / step()));
+    const last = Math.min(slides.length, first + visible);
+    status.textContent = last - first > 1 ? `${first + 1}–${last} of ${slides.length}` : `${first + 1} of ${slides.length}`;
+    prevButton.disabled = projectTrack.scrollLeft <= 2;
+    nextButton.disabled = projectTrack.scrollLeft + projectTrack.clientWidth >= projectTrack.scrollWidth - 2;
+  };
+
+  prevButton.addEventListener('click', () => scrollBySlides(-1));
+  nextButton.addEventListener('click', () => scrollBySlides(1));
+  projectTrack.addEventListener('keydown', (event) => {
+    if (event.target !== projectTrack) return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); scrollBySlides(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); scrollBySlides(-1); }
+  });
+  projectTrack.addEventListener('scroll', updateCarousel, { passive: true });
+  window.addEventListener('resize', updateCarousel);
+  updateCarousel();
+}
 if (!reduceMotion) {
   const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
   intro.from('.portrait-wrap', { scale: 0.82, opacity: 0, duration: 0.8 })
@@ -72,6 +105,7 @@ if (!reduceMotion) {
       opacity: 0,
       duration: 0.65,
       ease: 'power2.out',
+      clearProps: 'transform',
       scrollTrigger: { trigger: element, start: 'top 88%', once: true },
     });
   });
