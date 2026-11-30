@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="32" fill="#141414"/>
+  <rect x="2" y="2" width="60" height="60" rx="30" fill="none" stroke="#ff805f" stroke-width="4"/>
+  <text x="32" y="41" text-anchor="middle" font-family="system-ui,'Segoe UI',Arial,sans-serif" font-size="24" font-weight="700" fill="#f7f6f4">IR</text>
+</svg>
