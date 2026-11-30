@@ -3,6 +3,8 @@ import { Collapse } from 'bootstrap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
 import './style.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,7 +78,7 @@ if (projectTrack) {
     const gap = parseFloat(getComputedStyle(projectTrack).columnGap || 0);
     const visible = Math.max(1, Math.floor((projectTrack.clientWidth + gap + 2) / step()));
     const last = Math.min(slides.length, first + visible);
-    status.textContent = last - first > 1 ? `${first + 1}–${last} of ${slides.length}` : `${first + 1} of ${slides.length}`;
+    status.textContent = last - first > 1 ? `Projects ${first + 1}–${last} of ${slides.length}` : `Project ${first + 1} of ${slides.length}`;
     prevButton.disabled = projectTrack.scrollLeft <= 2;
     nextButton.disabled = projectTrack.scrollLeft + projectTrack.clientWidth >= projectTrack.scrollWidth - 2;
   };
@@ -95,11 +97,11 @@ if (projectTrack) {
 if (!reduceMotion) {
   const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
   intro.from('.portrait-wrap', { scale: 0.82, opacity: 0, duration: 0.8 })
-    .from('.hero-eyebrow', { y: 14, opacity: 0, duration: 0.45 }, '-=0.35')
+    .from('.hero-status', { y: 14, opacity: 0, duration: 0.45 }, '-=0.35')
     .from('.hero-title', { y: 30, opacity: 0, duration: 0.7 }, '-=0.2')
-    .from('.hero-summary, .hero-actions', { y: 16, opacity: 0, duration: 0.45, stagger: 0.12 }, '-=0.25');
+    .from('.hero-role, .hero-summary, .hero-actions, .hero-social', { y: 16, opacity: 0, duration: 0.45, stagger: 0.1 }, '-=0.25');
 
-  gsap.utils.toArray('.project-feature, .experience-item, .skill-group, .about-facts, .contact-section > *').forEach((element) => {
+  gsap.utils.toArray('.project-feature, .experience-item, .skill-group, .about-facts, .contact-layout > *').forEach((element) => {
     gsap.from(element, {
       y: 24,
       opacity: 0,
