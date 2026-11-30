@@ -71,14 +71,43 @@ if (projectTrack) {
 
   slides.forEach((slide, index) => slide.setAttribute('aria-label', `${index + 1} of ${slides.length}`));
 
+  const dotsContainer = document.querySelector('#project-dots');
+  let dots = [];
+
+  // One dot per scroll position: 3 on desktop (3 cards visible), 4 on tablet, 5 on phones.
+  const renderDots = (positions) => {
+    if (dots.length === positions) return;
+    dotsContainer.replaceChildren();
+    dots = Array.from({ length: positions }, (_, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'carousel-dot';
+      dot.setAttribute('aria-label', `Go to project ${index + 1}`);
+      dot.addEventListener('click', () => projectTrack.scrollTo({ left: index * step(), behavior: reduceMotion ? 'auto' : 'smooth' }));
+      dotsContainer.append(dot);
+      return dot;
+    });
+  };
+
   const updateCarousel = () => {
     const first = Math.min(slides.length - 1, Math.round(projectTrack.scrollLeft / step()));
     const gap = parseFloat(getComputedStyle(projectTrack).columnGap || 0);
     const visible = Math.max(1, Math.floor((projectTrack.clientWidth + gap + 2) / step()));
     const last = Math.min(slides.length, first + visible);
-    status.textContent = last - first > 1 ? `${first + 1}–${last} of ${slides.length}` : `${first + 1} of ${slides.length}`;
-    prevButton.disabled = projectTrack.scrollLeft <= 2;
-    nextButton.disabled = projectTrack.scrollLeft + projectTrack.clientWidth >= projectTrack.scrollWidth - 2;
+    const atStart = projectTrack.scrollLeft <= 2;
+    const atEnd = projectTrack.scrollLeft + projectTrack.clientWidth >= projectTrack.scrollWidth - 2;
+    status.textContent = last - first > 1 ? `Projects ${first + 1}–${last} of ${slides.length}` : `Project ${first + 1} of ${slides.length}`;
+    prevButton.disabled = atStart;
+    nextButton.disabled = atEnd;
+    renderDots(slides.length - visible + 1);
+    dots.forEach((dot, index) => {
+      const active = index === Math.min(first, dots.length - 1);
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', String(active));
+    });
+    // Soft edge fades hint that more cards are off-screen.
+    projectTrack.style.setProperty('--fade-left', atStart ? '0px' : '2.5rem');
+    projectTrack.style.setProperty('--fade-right', atEnd ? '0px' : '2.5rem');
   };
 
   prevButton.addEventListener('click', () => scrollBySlides(-1));
